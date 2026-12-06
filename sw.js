@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-app-shell-v3.1';
+const CACHE_NAME = 'travel-app-shell-v3.2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -42,12 +42,21 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First for app shell so GitHub Pages updates appear immediately
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
