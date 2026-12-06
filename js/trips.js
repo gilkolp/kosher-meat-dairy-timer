@@ -9,6 +9,7 @@ import {
   getActiveStop
 } from './state.js';
 import { $, esc, formatDateHe, todayISO, toast } from './utils.js';
+import { openDateRangePicker } from './datepicker.js';
 import { navigate, reloadStateFromDB, renderAll, registerScreenRenderer } from './core.js';
 
 let selectedTripGeo = null;
@@ -358,6 +359,9 @@ export function bindTripsEvents() {
     if (e.target.id === 'openNewTripBtn') {
       selectedTripGeo = null;
       $('#newTripForm')?.reset();
+      $('#tripStartInput').value = '';
+      $('#tripEndInput').value = '';
+      $('#tripDateRangeBtn').textContent = '📅 בחירת תאריכי טיול';
       $('#tripGeoResults').innerHTML = '';
       $('#newTripModal')?.classList.remove('hidden');
       return;
@@ -366,8 +370,29 @@ export function bindTripsEvents() {
     if (e.target.id === 'openAddStopBtn') {
       selectedStopGeo = null;
       $('#newStopForm')?.reset();
+      $('#stopArrivalInput').value = '';
+      $('#stopDepartureInput').value = '';
+      $('#stopDateRangeBtn').textContent = '📅 בחירת תאריכי הגעה ועזיבה';
       $('#stopGeoResults').innerHTML = '';
       $('#newStopModal')?.classList.remove('hidden');
+      return;
+    }
+
+    if (e.target.id === 'tripDateRangeBtn') {
+      openDateRangePicker($('#tripStartInput').value, $('#tripEndInput').value, (start, end) => {
+        $('#tripStartInput').value = start;
+        $('#tripEndInput').value = end;
+        $('#tripDateRangeBtn').textContent = `📅 ${formatDateHe(start)} ← ${formatDateHe(end)}`;
+      });
+      return;
+    }
+
+    if (e.target.id === 'stopDateRangeBtn') {
+      openDateRangePicker($('#stopArrivalInput').value, $('#stopDepartureInput').value, (start, end) => {
+        $('#stopArrivalInput').value = start;
+        $('#stopDepartureInput').value = end;
+        $('#stopDateRangeBtn').textContent = `📅 ${formatDateHe(start)} ← ${formatDateHe(end)}`;
+      });
       return;
     }
 
@@ -457,42 +482,58 @@ export function bindTripsEvents() {
       return;
     }
 
-    let geo = selectedTripGeo;
-    if (!geo) {
-      const res = await searchGeo(country);
-      geo = res[0] || { name: country, country, lat: 31.7683, lon: 35.2137, timezone: 'UTC' };
+    const submitBtn = $('#newTripForm button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'שומר...';
     }
 
-    const tripId = await db.add('trips', {
-      name,
-      country,
-      startDate,
-      endDate,
-      lat: geo.lat,
-      lon: geo.lon,
-      timezone: geo.timezone,
-      activeStopId: 'auto',
-      archived: false
-    });
+    try {
+      let geo = selectedTripGeo;
+      if (!geo) {
+        const timeout = new Promise((resolve) => setTimeout(() => resolve([]), 3000));
+        const res = await Promise.race([searchGeo(country), timeout]).catch(() => []);
+        geo = res[0] || { name: country, country, lat: 31.7683, lon: 35.2137, timezone: 'UTC' };
+      }
 
-    await db.add('stops', {
-      tripId,
-      city: country,
-      country,
-      arrivalDate: startDate,
-      departureDate: endDate,
-      lat: geo.lat,
-      lon: geo.lon,
-      timezone: geo.timezone,
-      authorName: getUserName()
-    });
+      const tripId = await db.add('trips', {
+        name,
+        country,
+        startDate,
+        endDate,
+        lat: geo.lat,
+        lon: geo.lon,
+        timezone: geo.timezone,
+        activeStopId: 'auto',
+        archived: false
+      });
 
-    state.currentTripId = String(tripId);
-    localStorage.setItem(LS_KEYS.CURRENT_TRIP_ID, state.currentTripId);
-    await reloadStateFromDB();
-    $('#newTripModal')?.classList.add('hidden');
-    toast('הטיול נוצר בהצלחה!');
-    renderAll();
+      await db.add('stops', {
+        tripId,
+        city: country,
+        country,
+        arrivalDate: startDate,
+        departureDate: endDate,
+        lat: geo.lat,
+        lon: geo.lon,
+        timezone: geo.timezone,
+        authorName: getUserName()
+      });
+
+      state.currentTripId = String(tripId);
+      localStorage.setItem(LS_KEYS.CURRENT_TRIP_ID, state.currentTripId);
+      await reloadStateFromDB();
+      $('#newTripModal')?.classList.add('hidden');
+      toast('הטיול נוצר בהצלחה!');
+      renderAll();
+    } catch (err) {
+      toast('שגיאה בשמירת הטיול — נסה שוב', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'צור טיול';
+      }
+    }
   });
 
   $('#stopGeoSearchBtn')?.addEventListener('click', async () => {

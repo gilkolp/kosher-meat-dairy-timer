@@ -74,10 +74,9 @@
           <button type="button" id="tripGeoSearchBtn" class="btn secondary small">חפש</button>
         </div>
         <div id="tripGeoResults" class="geo-results"></div>
-        <label class="field-label">תאריך התחלה</label>
-        <input id="tripStartInput" class="input" type="date" />
-        <label class="field-label">תאריך סיום</label>
-        <input id="tripEndInput" class="input" type="date" />
+        <input id="tripStartInput" type="hidden" />
+        <input id="tripEndInput" type="hidden" />
+        <button type="button" id="tripDateRangeBtn" class="btn secondary">📅 בחירת תאריכי טיול</button>
         <button type="submit" class="btn primary">צור טיול</button>
       </form>
     </div>
@@ -97,10 +96,9 @@
         </div>
         <div id="stopGeoResults" class="geo-results"></div>
         <input id="stopCountryInput" class="input" type="text" placeholder="מדינה" />
-        <label class="field-label">תאריך הגעה</label>
-        <input id="stopArrivalInput" class="input" type="date" />
-        <label class="field-label">תאריך עזיבה</label>
-        <input id="stopDepartureInput" class="input" type="date" />
+        <input id="stopArrivalInput" type="hidden" />
+        <input id="stopDepartureInput" type="hidden" />
+        <button type="button" id="stopDateRangeBtn" class="btn secondary">📅 בחירת תאריכי הגעה ועזיבה</button>
         <button type="submit" class="btn primary">שמור חלק</button>
       </form>
     </div>
@@ -141,6 +139,25 @@
     <div class="slide-controls">
       <button type="button" id="slidePrevBtn" class="btn secondary">הקודם</button>
       <button type="button" id="slideNextBtn" class="btn primary">הבא</button>
+    </div>
+  </div>
+
+
+  <!-- Date Range Picker Modal -->
+  <div id="dateRangeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="calMonthTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <button type="button" id="calPrevMonthBtn" class="btn secondary small" aria-label="חודש קודם">▶</button>
+        <strong id="calMonthTitle">חודש</strong>
+        <button type="button" id="calNextMonthBtn" class="btn secondary small" aria-label="חודש הבא">◀</button>
+      </div>
+      <div id="calStatusText" class="badge-pill" style="margin-bottom:10px"></div>
+      <div id="calGrid" class="cal-grid"></div>
+      <div class="row-actions" style="margin-top:12px">
+        <button type="button" id="calConfirmBtn" class="btn primary" disabled style="flex:1">אישור תאריכים</button>
+        <button type="button" id="calResetBtn" class="btn secondary small">נקה</button>
+        <button type="button" class="btn secondary small" data-close-modal="dateRangeModal">סגור</button>
+      </div>
     </div>
   </div>
 

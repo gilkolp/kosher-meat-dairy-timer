@@ -57,7 +57,12 @@ export function openDB() {
         fv.createIndex('tripId', 'tripId', { unique: false });
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    req.onblocked = () => reject(new Error('IndexedDB blocked'));
     req.onerror = () => reject(req.error);
   });
   return dbPromise;

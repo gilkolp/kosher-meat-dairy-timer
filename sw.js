@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-app-shell-v3.0';
+const CACHE_NAME = 'travel-app-shell-v3.1';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const SHELL_ASSETS = [
   './js/utils.js',
   './js/clocks.js',
   './js/core.js',
+  './js/datepicker.js',
   './js/trips.js',
   './js/archive.js',
   './js/discovery.js',

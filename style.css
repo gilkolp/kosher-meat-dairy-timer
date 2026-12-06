@@ -360,3 +360,38 @@ h3 { margin: 0 0 8px 0; font-size: 1rem; }
 
 .hidden { display: none !important; }
 .field-label { font-size: 0.8rem; color: var(--muted); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.cal-dow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+.cal-day {
+  border: 1px solid transparent;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 8px 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.cal-day.start, .cal-day.end {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+.cal-day.in-range {
+  background: #ccfbf1;
+  color: var(--primary-dark);
+}
+.cal-day.dimmed {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
