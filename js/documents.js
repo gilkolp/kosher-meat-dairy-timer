@@ -1,7 +1,7 @@
 import { db } from './db.js';
 import { state, getUserName, getCurrentTrip } from './state.js';
 import { $, esc, toast } from './utils.js';
-import { reloadStateFromDB, registerScreenRenderer } from './core.js';
+import { reloadStateFromDB } from './core.js';
 
 const CATEGORY_LABELS = {
   insurance: 'ביטוח',
@@ -10,19 +10,11 @@ const CATEGORY_LABELS = {
   other: 'אחר'
 };
 
-export function renderDocumentsScreen() {
-  const container = $('#screen-documents');
-  if (!container) return;
-  const trip = getCurrentTrip();
-  if (!trip) {
-    container.innerHTML = '<div class="card empty-state"><p>צור טיול כדי לשמור מסמכים.</p></div>';
-    return;
-  }
-
+export function renderDocumentsHtml(trip) {
   const docs = state.documents.filter((d) => String(d.tripId) === String(trip.id));
   const readOnly = Boolean(trip.archived);
 
-  container.innerHTML = `
+  return `
     <div class="card">
       <h3>📄 מסמכי הטיול (${docs.length})</h3>
       ${
@@ -77,9 +69,7 @@ export function renderDocumentsScreen() {
   `;
 }
 
-export function bindDocumentsEvents() {
-  registerScreenRenderer('documents', renderDocumentsScreen);
-
+export function bindDocumentsEvents(onChange) {
   document.addEventListener('submit', async (e) => {
     if (e.target.id === 'docForm') {
       e.preventDefault();
@@ -101,7 +91,7 @@ export function bindDocumentsEvents() {
       });
       await reloadStateFromDB();
       toast('המסמך נשמר');
-      renderDocumentsScreen();
+      onChange?.();
     }
   });
 
@@ -125,7 +115,7 @@ export function bindDocumentsEvents() {
       await db.remove('documents', Number(del.dataset.id));
       await reloadStateFromDB();
       toast('המסמך נמחק');
-      renderDocumentsScreen();
+      onChange?.();
     }
   });
 }

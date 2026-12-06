@@ -8,11 +8,12 @@ import {
   getTripStops,
   getActiveStop
 } from './state.js';
-import { $, esc, formatDateHe, toast } from './utils.js';
+import { $, esc, formatDateHe, todayISO, toast } from './utils.js';
 import { navigate, reloadStateFromDB, renderAll, registerScreenRenderer } from './core.js';
 
 let selectedTripGeo = null;
 let selectedStopGeo = null;
+let routeMapInstance = null;
 
 export function renderHomeScreen() {
   const container = $('#screen-home');
@@ -32,17 +33,28 @@ export function renderHomeScreen() {
           )
           .join('')}
       </select>`
-    : '<p class="muted">אין עדיין טיולים פעילים. צור את הטיול הראשון שלך!</p>';
+    : `<div class="empty-hero">
+        <p class="muted">אין לך עדיין טיול פעיל. צור טיול משלך או טען טיול דוגמה להתנסות מיידית:</p>
+        <button type="button" id="loadSampleTripBtn" class="btn secondary">🇮🇹 טען טיול לדוגמה (רומא ופירנצה)</button>
+      </div>`;
+
+  const favsCount = trip ? state.favorites.filter((f) => String(f.tripId) === String(trip.id)).length : 0;
+  const packItems = trip ? state.packing.filter((p) => String(p.tripId) === String(trip.id)) : [];
+  const packDone = packItems.filter((p) => p.done).length;
 
   const tripSummaryHtml = trip
     ? `<div class="trip-meta">
         <div><strong>${esc(trip.name)}</strong> — ${esc(trip.country)}</div>
         <div class="muted">${formatDateHe(trip.startDate)} ← ${formatDateHe(trip.endDate)}</div>
-        ${activeStop ? `<div class="badge-pill">📍 חלק פעיל: ${esc(activeStop.city)}</div>` : ''}
+        <div class="meta-pills">
+          ${activeStop ? `<span class="badge-pill">📍 ${esc(activeStop.city)}</span>` : ''}
+          ${favsCount ? `<span class="badge-pill">⭐ ${favsCount} שמורים</span>` : ''}
+          ${packItems.length ? `<span class="badge-pill">🎒 אריזה ${packDone}/${packItems.length}</span>` : ''}
+        </div>
       </div>
       <div class="row-actions">
-        ${!trip.archived ? '<button type="button" id="archiveTripBtn" class="btn secondary">סיים ושמור להיסטוריה</button>' : ''}
-        <button type="button" id="deleteTripBtn" class="btn danger">מחק טיול</button>
+        ${!trip.archived ? '<button type="button" id="archiveTripBtn" class="btn secondary small">סיים ושמור להיסטוריה</button>' : ''}
+        <button type="button" id="deleteTripBtn" class="btn danger small">מחק טיול</button>
       </div>`
     : '';
 
@@ -59,7 +71,7 @@ export function renderHomeScreen() {
     <div class="card">
       <div class="card-header">
         <h3>🌤️ מזג אוויר בחלק הפעיל</h3>
-        <button type="button" id="refreshWeatherBtn" class="btn secondary small" aria-label="רענן מזג אוויר">🔄 רענן</button>
+        <button type="button" id="refreshWeatherBtn" class="btn secondary small" aria-label="רענן מזג אוויר">🔄</button>
       </div>
       <div id="weatherBox"><p class="muted">טוען תחזית...</p></div>
     </div>
@@ -67,14 +79,14 @@ export function renderHomeScreen() {
     <div class="card">
       <h3>🧭 קיצורי דרך</h3>
       <div class="shortcuts-grid">
-        <button type="button" class="shortcut-btn" data-go="route">🗺️ מסלול</button>
         <button type="button" class="shortcut-btn" data-go="discovery" data-tab="attractions">🏛️ אטרקציות</button>
-        <button type="button" class="shortcut-btn" data-go="discovery" data-tab="kosher">🍽️ אוכל כשר</button>
-        <button type="button" class="shortcut-btn" data-go="discovery" data-tab="chabad">✡️ בית חב"ד</button>
+        <button type="button" class="shortcut-btn" data-go="discovery" data-tab="kosher">🍽️ כשר</button>
+        <button type="button" class="shortcut-btn" data-go="discovery" data-tab="chabad">✡️ חב"ד</button>
         <button type="button" class="shortcut-btn" data-go="stays">🏨 לינה</button>
-        <button type="button" class="shortcut-btn" data-go="journal">📓 יומן</button>
-        <button type="button" class="shortcut-btn" data-go="documents">📄 מסמכים</button>
-        <button type="button" class="shortcut-btn" data-go="share">📤 שיתוף</button>
+        <button type="button" class="shortcut-btn" data-go="toolkit" data-tab="packing">🎒 אריזה</button>
+        <button type="button" class="shortcut-btn" data-go="toolkit" data-tab="expenses">💳 הוצאות</button>
+        <button type="button" class="shortcut-btn" data-go="toolkit" data-tab="documents">📄 מסמכים</button>
+        <button type="button" class="shortcut-btn" data-go="toolkit" data-tab="share">📤 שיתוף</button>
       </div>
     </div>
 
@@ -142,6 +154,7 @@ export function renderRouteScreen() {
   }
 
   const stops = getTripStops(trip.id);
+  const favs = state.favorites.filter((f) => String(f.tripId) === String(trip.id));
   const readOnly = Boolean(trip.archived);
 
   container.innerHTML = `
@@ -150,23 +163,22 @@ export function renderRouteScreen() {
         <h3>🗺️ חלקי הטיול (${stops.length})</h3>
         ${!readOnly ? '<button type="button" id="openAddStopBtn" class="btn primary small">+ הוסף חלק</button>' : ''}
       </div>
+      ${stops.length ? '<div id="routeMap" class="leaflet-box"></div>' : ''}
       ${
         stops.length
           ? `<div class="list">
               ${stops
                 .map(
-                  (s) => `
+                  (s, idx) => `
                   <div class="list-item">
                     <div>
-                      <strong>${esc(s.city)}</strong>, ${esc(s.country)}
+                      <strong>${idx + 1}. ${esc(s.city)}</strong>, ${esc(s.country)}
                       <div class="muted">${formatDateHe(s.arrivalDate)} ← ${formatDateHe(s.departureDate)}</div>
                       ${s.authorName ? `<div class="author-tag">נוסף ע״י ${esc(s.authorName)}</div>` : ''}
                     </div>
                     ${
                       !readOnly
-                        ? `<div class="item-actions">
-                            <button type="button" class="btn danger small delete-stop-btn" data-id="${s.id}">מחק</button>
-                          </div>`
+                        ? `<button type="button" class="btn danger small delete-stop-btn" data-id="${s.id}">מחק</button>`
                         : ''
                     }
                   </div>`
@@ -176,6 +188,31 @@ export function renderRouteScreen() {
           : '<p class="muted">אין חלקים בטיול זה עדיין.</p>'
       }
     </div>
+
+    ${
+      favs.length
+        ? `<div class="card">
+            <h3>⭐ מקומות שמורים לטיול (${favs.length})</h3>
+            <div class="list">
+              ${favs
+                .map(
+                  (f) => `
+                  <div class="list-item">
+                    <div>
+                      <strong>${esc(f.name)}</strong>
+                      <div class="muted">${esc(f.type)}</div>
+                    </div>
+                    <div class="item-actions">
+                      <a class="btn secondary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lon}">🧭</a>
+                      ${!readOnly ? `<button type="button" class="btn danger small delete-fav-btn" data-id="${f.id}">✕</button>` : ''}
+                    </div>
+                  </div>`
+                )
+                .join('')}
+            </div>
+          </div>`
+        : ''
+    }
 
     <div class="card">
       <h3>👥 שותפים לטיול</h3>
@@ -208,13 +245,92 @@ export function renderRouteScreen() {
       }
     </div>
   `;
+
+  renderRouteMap(stops);
+}
+
+function renderRouteMap(stops) {
+  const mapEl = $('#routeMap');
+  if (!mapEl || !stops.length || typeof window.L === 'undefined') return;
+  if (routeMapInstance) {
+    routeMapInstance.remove();
+    routeMapInstance = null;
+  }
+  const coords = stops.filter((s) => s.lat != null && s.lon != null);
+  if (!coords.length) return;
+
+  routeMapInstance = window.L.map(mapEl).setView([coords[0].lat, coords[0].lon], 7);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(routeMapInstance);
+
+  const latLngs = coords.map((s) => {
+    window.L.marker([s.lat, s.lon]).addTo(routeMapInstance).bindPopup(esc(s.city));
+    return [s.lat, s.lon];
+  });
+  if (latLngs.length > 1) {
+    window.L.polyline(latLngs, { color: '#0e7c66', weight: 3 }).addTo(routeMapInstance);
+    routeMapInstance.fitBounds(latLngs, { padding: [24, 24] });
+  }
+}
+
+async function createSampleTrip() {
+  const start = todayISO();
+  const dEnd = new Date();
+  dEnd.setDate(dEnd.getDate() + 5);
+  const end = dEnd.toISOString().slice(0, 10);
+  const dMid = new Date();
+  dMid.setDate(dMid.getDate() + 3);
+  const mid = dMid.toISOString().slice(0, 10);
+
+  const tripId = await db.add('trips', {
+    name: 'חופשה באיטליה',
+    country: 'איטליה',
+    startDate: start,
+    endDate: end,
+    lat: 41.9028,
+    lon: 12.4964,
+    timezone: 'Europe/Rome',
+    activeStopId: 'auto',
+    archived: false
+  });
+
+  await db.add('stops', {
+    tripId,
+    city: 'רומא',
+    country: 'איטליה',
+    arrivalDate: start,
+    departureDate: mid,
+    lat: 41.9028,
+    lon: 12.4964,
+    timezone: 'Europe/Rome',
+    authorName: getUserName()
+  });
+
+  await db.add('stops', {
+    tripId,
+    city: 'פירנצה',
+    country: 'איטליה',
+    arrivalDate: mid,
+    departureDate: end,
+    lat: 43.7696,
+    lon: 11.2558,
+    timezone: 'Europe/Rome',
+    authorName: getUserName()
+  });
+
+  state.currentTripId = String(tripId);
+  localStorage.setItem(LS_KEYS.CURRENT_TRIP_ID, state.currentTripId);
+  await reloadStateFromDB();
+  toast('טיול לדוגמה נטען!');
+  renderAll();
 }
 
 export function bindTripsEvents() {
   registerScreenRenderer('home', renderHomeScreen);
   registerScreenRenderer('route', renderRouteScreen);
 
-  document.addEventListener('change', async (e) => {
+  document.addEventListener('change', (e) => {
     if (e.target.id === 'homeTripSelect') {
       state.currentTripId = e.target.value;
       localStorage.setItem(LS_KEYS.CURRENT_TRIP_ID, state.currentTripId);
@@ -225,13 +341,16 @@ export function bindTripsEvents() {
   document.addEventListener('click', async (e) => {
     const shortcut = e.target.closest('.shortcut-btn');
     if (shortcut) {
-      if (shortcut.dataset.tab) state.discoveryTab = shortcut.dataset.tab;
-      navigate(shortcut.dataset.go);
+      navigate(shortcut.dataset.go, shortcut.dataset.tab || null);
+      return;
+    }
+
+    if (e.target.id === 'loadSampleTripBtn') {
+      await createSampleTrip();
       return;
     }
 
     if (e.target.id === 'refreshWeatherBtn') {
-      state.weatherCache = null;
       loadAndRenderWeather();
       return;
     }
@@ -255,8 +374,7 @@ export function bindTripsEvents() {
     if (e.target.id === 'deleteTripBtn') {
       const trip = getCurrentTrip();
       if (!trip) return;
-      const stops = getTripStops(trip.id);
-      for (const s of stops) await db.remove('stops', s.id);
+      for (const s of getTripStops(trip.id)) await db.remove('stops', s.id);
       await db.remove('trips', trip.id);
       state.currentTripId = null;
       localStorage.removeItem(LS_KEYS.CURRENT_TRIP_ID);
@@ -275,12 +393,21 @@ export function bindTripsEvents() {
       return;
     }
 
+    const delFav = e.target.closest('.delete-fav-btn');
+    if (delFav) {
+      await db.remove('favorites', Number(delFav.dataset.id));
+      await reloadStateFromDB();
+      toast('הוסר מהמועדפים');
+      renderRouteScreen();
+      return;
+    }
+
     const delMem = e.target.closest('.delete-member-btn');
     if (delMem) {
       await db.remove('members', Number(delMem.dataset.id));
       await reloadStateFromDB();
       toast('השותף הוסר');
-      renderAll();
+      renderRouteScreen();
     }
   });
 
@@ -332,12 +459,8 @@ export function bindTripsEvents() {
 
     let geo = selectedTripGeo;
     if (!geo) {
-      try {
-        const res = await searchGeo(country);
-        geo = res[0] || { name: country, country, lat: 31.7683, lon: 35.2137, timezone: 'UTC' };
-      } catch (_) {
-        geo = { name: country, country, lat: 31.7683, lon: 35.2137, timezone: 'UTC' };
-      }
+      const res = await searchGeo(country);
+      geo = res[0] || { name: country, country, lat: 31.7683, lon: 35.2137, timezone: 'UTC' };
     }
 
     const tripId = await db.add('trips', {
@@ -352,7 +475,6 @@ export function bindTripsEvents() {
       archived: false
     });
 
-    // Auto-create general stop for the country
     await db.add('stops', {
       tripId,
       city: country,
@@ -424,12 +546,8 @@ export function bindTripsEvents() {
 
     let geo = selectedStopGeo;
     if (!geo) {
-      try {
-        const res = await searchGeo(city);
-        geo = res[0] || { name: city, country, lat: trip.lat, lon: trip.lon, timezone: trip.timezone };
-      } catch (_) {
-        geo = { name: city, country, lat: trip.lat, lon: trip.lon, timezone: trip.timezone };
-      }
+      const res = await searchGeo(city);
+      geo = res[0] || { name: city, country, lat: trip.lat, lon: trip.lon, timezone: trip.timezone };
     }
 
     await db.add('stops', {

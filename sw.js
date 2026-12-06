@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-app-shell-v2.0';
+const CACHE_NAME = 'travel-app-shell-v3.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const SHELL_ASSETS = [
   './js/stays.js',
   './js/journal.js',
   './js/documents.js',
+  './js/toolkit.js',
   './js/whatsnew.js',
   './js/settings.js'
 ];
@@ -43,7 +44,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') {
-    return; // External APIs always network-only
+    return;
   }
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))

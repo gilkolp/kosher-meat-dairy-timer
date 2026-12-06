@@ -1,9 +1,12 @@
+import { db } from './db.js';
 import { discoverPlaces, fetchWikipediaDetails } from './api.js';
-import { state, getActiveStop } from './state.js';
+import { state, getActiveStop, getCurrentTrip } from './state.js';
 import { $, esc, formatDistance, toast } from './utils.js';
-import { registerScreenRenderer } from './core.js';
+import { reloadStateFromDB, registerScreenRenderer } from './core.js';
 
 let lastCoords = null;
+let discMapInstance = null;
+let showMap = false;
 
 export function renderDiscoveryScreen() {
   const container = $('#screen-discovery');
@@ -16,25 +19,47 @@ export function renderDiscoveryScreen() {
     <div class="card">
       <div class="tabs">
         <button type="button" class="tab-btn ${tab === 'attractions' ? 'active' : ''}" data-tab="attractions">🏛️ אטרקציות</button>
-        <button type="button" class="tab-btn ${tab === 'kosher' ? 'active' : ''}" data-tab="kosher">🍽️ אוכל כשר</button>
-        <button type="button" class="tab-btn ${tab === 'chabad' ? 'active' : ''}" data-tab="chabad">✡️ בית חב"ד</button>
+        <button type="button" class="tab-btn ${tab === 'kosher' ? 'active' : ''}" data-tab="kosher">🍽️ כשר</button>
+        <button type="button" class="tab-btn ${tab === 'chabad' ? 'active' : ''}" data-tab="chabad">✡️ חב"ד</button>
       </div>
 
       <div class="row-actions">
-        <button type="button" id="searchAroundStopBtn" class="btn primary small">חפש סביב החלק הפעיל (${activeStop ? esc(activeStop.city) : '—'})</button>
+        <button type="button" id="searchAroundStopBtn" class="btn primary small">סביב ${activeStop ? esc(activeStop.city) : 'החלק הפעיל'}</button>
         <button type="button" id="searchAroundMeBtn" class="btn secondary small">📍 מסביבי עכשיו</button>
+        ${(state.discoveryResults || []).length ? `<button type="button" id="toggleDiscMapBtn" class="btn secondary small">${showMap ? '📋 רשימה' : '🗺️ מפה'}</button>` : ''}
       </div>
     </div>
 
-    <div id="discoveryResultsBox">
-      ${renderDiscoveryResultsHtml(tab)}
-    </div>
+    ${showMap && (state.discoveryResults || []).length ? '<div class="card"><div id="discoveryMap" class="leaflet-box"></div></div>' : ''}
+    <div id="discoveryResultsBox">${renderDiscoveryResultsHtml(tab)}</div>
   `;
+
+  if (showMap && (state.discoveryResults || []).length) {
+    renderDiscoveryMap(state.discoveryResults);
+  }
+}
+
+function renderDiscoveryMap(items) {
+  const mapEl = $('#discoveryMap');
+  if (!mapEl || typeof window.L === 'undefined') return;
+  if (discMapInstance) {
+    discMapInstance.remove();
+    discMapInstance = null;
+  }
+  const center = lastCoords || { lat: items[0].lat, lon: items[0].lon };
+  discMapInstance = window.L.map(mapEl).setView([center.lat, center.lon], 13);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(discMapInstance);
+
+  items.slice(0, 25).forEach((p) => {
+    window.L.marker([p.lat, p.lon]).addTo(discMapInstance).bindPopup(`<b>${esc(p.name)}</b>`);
+  });
 }
 
 function renderDiscoveryResultsHtml(tab) {
   if (state.discoveryLoading) {
-    return '<div class="card"><p class="muted">מחפש מקומות...</p></div>';
+    return '<div class="card"><p class="muted">מחפש מקומות במפה הפתוחה (Overpass + Photon)...</p></div>';
   }
   const items = state.discoveryResults || [];
   if (!items.length) {
@@ -68,12 +93,19 @@ function renderDiscoveryResultsHtml(tab) {
       .map(
         (p, idx) => `
         <div class="card place-card">
-          <div class="place-title"><strong>${esc(p.name)}</strong></div>
-          ${p.localName ? `<div class="muted">${esc(p.localName)}</div>` : ''}
+          <div class="card-header">
+            <div>
+              <strong>${esc(p.name)}</strong>
+              ${p.localName ? `<div class="muted">${esc(p.localName)}</div>` : ''}
+            </div>
+            <button type="button" class="icon-btn-dark save-fav-btn" data-idx="${idx}" aria-label="שמור לטיול">⭐</button>
+          </div>
           <div class="place-meta">${esc(p.type)} • ${formatDistance(p.distanceKm)}</div>
+          ${p.openingHours ? `<div class="muted">🕒 ${esc(p.openingHours)}</div>` : ''}
           <div class="row-actions">
             <button type="button" class="btn secondary small place-details-btn" data-idx="${idx}">📖 הסבר ופרטים</button>
-            <a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🧭 ניווט במפות</a>
+            <a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🧭 ניווט</a>
+            ${p.phone ? `<a class="btn secondary small" href="tel:${esc(p.phone)}">📞 חייג</a>` : ''}
           </div>
         </div>`
       )
@@ -108,19 +140,29 @@ export async function openPlaceDetailsSheet(place) {
     <h3>${esc(info.title)}</h3>
     ${info.image ? `<img src="${esc(info.image)}" alt="${esc(info.title)}" class="sheet-img" />` : ''}
     <p>${esc(info.extract)}</p>
-    ${info.url ? `<a class="btn primary small" target="_blank" rel="noopener" href="${esc(info.url)}">פתח מקור</a>` : ''}
+    <div class="row-actions">
+      ${info.url ? `<a class="btn primary small" target="_blank" rel="noopener" href="${esc(info.url)}">פתח מקור</a>` : ''}
+      ${place.website ? `<a class="btn secondary small" target="_blank" rel="noopener" href="${esc(place.website)}">אתר המקום</a>` : ''}
+    </div>
   `;
 }
 
 export function bindDiscoveryEvents() {
   registerScreenRenderer('discovery', renderDiscoveryScreen);
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const tabBtn = e.target.closest('#screen-discovery .tab-btn');
     if (tabBtn) {
       state.discoveryTab = tabBtn.dataset.tab;
       state.discoveryResults = [];
       state.discoverySearched = false;
+      showMap = false;
+      renderDiscoveryScreen();
+      return;
+    }
+
+    if (e.target.id === 'toggleDiscMapBtn') {
+      showMap = !showMap;
       renderDiscoveryScreen();
       return;
     }
@@ -151,6 +193,27 @@ export function bindDiscoveryEvents() {
         (pos) => runDiscoverySearch(pos.coords.latitude, pos.coords.longitude),
         () => toast('לא התקבלה הרשאת מיקום', 'error')
       );
+      return;
+    }
+
+    const favBtn = e.target.closest('.save-fav-btn');
+    if (favBtn) {
+      const trip = getCurrentTrip();
+      if (!trip) {
+        toast('צור טיול כדי לשמור מקומות', 'error');
+        return;
+      }
+      const p = state.discoveryResults[Number(favBtn.dataset.idx)];
+      if (!p) return;
+      await db.add('favorites', {
+        tripId: trip.id,
+        name: p.name,
+        type: p.type,
+        lat: p.lat,
+        lon: p.lon
+      });
+      await reloadStateFromDB();
+      toast(`"${p.name}" נשמר במסלול!`);
       return;
     }
 

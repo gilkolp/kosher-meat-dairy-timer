@@ -40,8 +40,8 @@ export function renderStaysScreen() {
       </div>
       ${
         liteKey
-          ? '<div class="badge-pill">מפתח LiteAPI פעיל — מוכן לשאילתות מחיר</div>'
-          : '<p class="muted">למחירי מלונות חיים (אופציונלי), ניתן להזין מפתח LiteAPI במסך ההגדרות.</p>'
+          ? '<div class="badge-pill">מפתח LiteAPI פעיל</div>'
+          : '<p class="muted">למחירי מלונות חיים (אופציונלי), הזן מפתח LiteAPI במסך ההגדרות.</p>'
       }
     </div>
 
@@ -56,7 +56,7 @@ export function renderStaysScreen() {
                   <div class="place-meta">${esc(p.type)} • ${formatDistance(p.distanceKm)}</div>
                   <div class="row-actions">
                     <button type="button" class="btn secondary small stay-details-btn" data-idx="${i}">📖 הסבר ופרטים</button>
-                    <a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🧭 ניווט במפות</a>
+                    <a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🧭 ניווט</a>
                   </div>
                 </div>`
               )

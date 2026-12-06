@@ -2,10 +2,7 @@ import { db, setSuppressWriteNotifications } from './db.js';
 import { LS_KEYS } from './state.js';
 import { blobToDataURL, dataURLToBlob } from './utils.js';
 
-// =========================================================================
-// הגדרות Supabase — החלף בערכים של פרויקט Supabase שלך (אל תטמיע מפתחות פרטיים)
-// טבלה נדרשת: app_state (owner_token text primary key, data jsonb, updated_at timestamptz)
-// =========================================================================
+// החלף בערכים של פרויקט Supabase שלך (אל תטמיע מפתחות פרטיים)
 export const SUPABASE_CONFIG = {
   url: 'https://YOUR-PROJECT-REF.supabase.co',
   publishableKey: 'YOUR_SUPABASE_PUBLISHABLE_KEY',
@@ -44,12 +41,15 @@ export function getCloudStatus() {
 }
 
 async function buildSnapshot() {
-  const [trips, stops, members, journal, documents] = await Promise.all([
+  const [trips, stops, members, journal, documents, packing, expenses, favorites] = await Promise.all([
     db.getAll('trips'),
     db.getAll('stops'),
     db.getAll('members'),
     db.getAll('journal'),
-    db.getAll('documents')
+    db.getAll('documents'),
+    db.getAll('packing'),
+    db.getAll('expenses'),
+    db.getAll('favorites')
   ]);
 
   const serializedJournal = await Promise.all(
@@ -59,7 +59,6 @@ async function buildSnapshot() {
     }))
   );
 
-  // Documents sync metadata only; Blob stays on the uploading device
   const serializedDocsMeta = documents.map(({ file, ...meta }) => meta);
 
   return {
@@ -67,6 +66,9 @@ async function buildSnapshot() {
     stops,
     members,
     journal: serializedJournal,
+    packing,
+    expenses,
+    favorites,
     documentsMeta: serializedDocsMeta
   };
 }
@@ -75,7 +77,7 @@ async function applySnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== 'object') return;
   setSuppressWriteNotifications(true);
   try {
-    for (const store of ['trips', 'stops', 'members', 'journal']) {
+    for (const store of ['trips', 'stops', 'members', 'journal', 'packing', 'expenses', 'favorites']) {
       await db.clear(store);
       const list = Array.isArray(snapshot[store]) ? snapshot[store] : [];
       if (store === 'journal') {

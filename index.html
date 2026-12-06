@@ -8,6 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -15,18 +16,14 @@
     <div class="header-top">
       <div class="brand">
         <span class="brand-title">🧳 הטיולים שלי</span>
-        <span id="appVersionBadge" class="version-badge">גרסה 2.0</span>
+        <span id="appVersionBadge" class="version-badge">v3.0</span>
       </div>
       <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="הגדרות">⚙️</button>
     </div>
 
     <div id="clocksBar" class="clocks-bar"></div>
-
-    <div class="active-stop-bar">
-      <label for="activeStopSelect">החלק הפעיל בטיול:</label>
-      <select id="activeStopSelect" class="input compact"></select>
-    </div>
     <div id="partsQuickBar" class="parts-quick-bar"></div>
+
     <div id="archiveReadOnlyBanner" class="archive-banner hidden">
       📚 צפייה בטיול מהיסטוריית הטיולים (קריאה בלבד)
     </div>
@@ -38,8 +35,7 @@
     <section id="screen-discovery" class="screen hidden"></section>
     <section id="screen-stays" class="screen hidden"></section>
     <section id="screen-journal" class="screen hidden"></section>
-    <section id="screen-documents" class="screen hidden"></section>
-    <section id="screen-share" class="screen hidden"></section>
+    <section id="screen-toolkit" class="screen hidden"></section>
     <section id="screen-settings" class="screen hidden"></section>
   </main>
 
@@ -49,8 +45,7 @@
     <button type="button" class="nav-btn" data-screen="discovery"><span>🧭</span><small>גילוי</small></button>
     <button type="button" class="nav-btn" data-screen="stays"><span>🏨</span><small>לינה</small></button>
     <button type="button" class="nav-btn" data-screen="journal"><span>📓</span><small>יומן</small></button>
-    <button type="button" class="nav-btn" data-screen="documents"><span>📄</span><small>מסמכים</small></button>
-    <button type="button" class="nav-btn" data-screen="share"><span>📤</span><small>שיתוף</small></button>
+    <button type="button" class="nav-btn" data-screen="toolkit"><span>🎒</span><small>תיק טיול</small></button>
   </nav>
 
   <!-- Mandatory Onboarding Name Modal -->
@@ -151,6 +146,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

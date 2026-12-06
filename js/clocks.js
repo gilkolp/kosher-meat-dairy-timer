@@ -35,27 +35,24 @@ export function renderClocks() {
   const hFmt = formatClock(home.timezone || 'Asia/Jerusalem');
 
   let destHtml = `
-    <div class="clock-box muted">
-      <div class="clock-city">יעד הטיול</div>
-      <div class="clock-time" dir="ltr">--:--:--</div>
-      <div class="clock-date">אין חלק פעיל</div>
+    <div class="clock-pill muted">
+      <span>📍 יעד</span>
+      <strong dir="ltr">--:--</strong>
     </div>`;
 
   if (activeStop) {
     const dFmt = formatClock(activeStop.timezone || 'UTC');
     destHtml = `
-      <div class="clock-box">
-        <div class="clock-city">${esc(activeStop.city)}</div>
-        <div class="clock-time" dir="ltr">${esc(dFmt.time)}</div>
-        <div class="clock-date">${esc(dFmt.date)}</div>
+      <div class="clock-pill">
+        <span>📍 ${esc(activeStop.city)} (${esc(dFmt.date)})</span>
+        <strong dir="ltr">${esc(dFmt.time)}</strong>
       </div>`;
   }
 
   container.innerHTML = `
-    <div class="clock-box home">
-      <div class="clock-city">${esc(home.name)} (בית)</div>
-      <div class="clock-time" dir="ltr">${esc(hFmt.time)}</div>
-      <div class="clock-date">${esc(hFmt.date)}</div>
+    <div class="clock-pill home">
+      <span>🏠 ${esc(home.name)} (${esc(hFmt.date)})</span>
+      <strong dir="ltr">${esc(hFmt.time)}</strong>
     </div>
     ${destHtml}
   `;

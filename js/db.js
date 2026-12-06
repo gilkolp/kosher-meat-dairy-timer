@@ -1,6 +1,6 @@
 const DB_NAME = 'travel-app-db';
-const DB_VERSION = 1;
-const STORES = ['trips', 'stops', 'members', 'journal', 'documents'];
+const DB_VERSION = 2;
+const STORES = ['trips', 'stops', 'members', 'journal', 'documents', 'packing', 'expenses', 'favorites'];
 
 let dbPromise = null;
 let writeListener = null;
@@ -43,6 +43,18 @@ export function openDB() {
       if (!db.objectStoreNames.contains('documents')) {
         const d = db.createObjectStore('documents', { keyPath: 'id', autoIncrement: true });
         d.createIndex('tripId', 'tripId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('packing')) {
+        const p = db.createObjectStore('packing', { keyPath: 'id', autoIncrement: true });
+        p.createIndex('tripId', 'tripId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('expenses')) {
+        const ex = db.createObjectStore('expenses', { keyPath: 'id', autoIncrement: true });
+        ex.createIndex('tripId', 'tripId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('favorites')) {
+        const fv = db.createObjectStore('favorites', { keyPath: 'id', autoIncrement: true });
+        fv.createIndex('tripId', 'tripId', { unique: false });
       }
     };
     req.onsuccess = () => resolve(req.result);

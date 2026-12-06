@@ -20,15 +20,21 @@ export const DEFAULT_HOME_CITY = {
 export const state = {
   screen: 'home',
   discoveryTab: 'attractions',
+  toolkitTab: 'packing',
   trips: [],
   stops: [],
   members: [],
   journal: [],
   documents: [],
+  packing: [],
+  expenses: [],
+  favorites: [],
   currentTripId: null,
-  weatherCache: null,
   discoveryResults: [],
-  staysResults: []
+  discoverySearched: false,
+  discoveryLoading: false,
+  staysResults: [],
+  ratesCache: null
 };
 
 export function getUserName() {

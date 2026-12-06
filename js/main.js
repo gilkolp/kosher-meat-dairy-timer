@@ -12,7 +12,7 @@ import { bindArchiveEvents } from './archive.js';
 import { bindDiscoveryEvents } from './discovery.js';
 import { bindStaysEvents } from './stays.js';
 import { bindJournalEvents } from './journal.js';
-import { bindDocumentsEvents } from './documents.js';
+import { bindToolkitEvents } from './toolkit.js';
 import { bindSettingsEvents } from './settings.js';
 import { bindWhatsNewEvents, checkAndShowWhatsNew } from './whatsnew.js';
 import { $ } from './utils.js';
@@ -32,11 +32,10 @@ async function init() {
   bindDiscoveryEvents();
   bindStaysEvents();
   bindJournalEvents();
-  bindDocumentsEvents();
+  bindToolkitEvents();
   bindSettingsEvents();
   bindWhatsNewEvents();
 
-  // Close buttons for modals & sheets
   document.addEventListener('click', (e) => {
     const closeTarget = e.target.closest('[data-close-modal]');
     if (closeTarget) {

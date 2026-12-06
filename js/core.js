@@ -18,25 +18,34 @@ export function registerScreenRenderer(name, fn) {
 }
 
 export async function reloadStateFromDB() {
-  const [trips, stops, members, journal, documents] = await Promise.all([
+  const [trips, stops, members, journal, documents, packing, expenses, favorites] = await Promise.all([
     db.getAll('trips'),
     db.getAll('stops'),
     db.getAll('members'),
     db.getAll('journal'),
-    db.getAll('documents')
+    db.getAll('documents'),
+    db.getAll('packing'),
+    db.getAll('expenses'),
+    db.getAll('favorites')
   ]);
   state.trips = trips;
   state.stops = stops;
   state.members = members;
   state.journal = journal;
   state.documents = documents;
+  state.packing = packing;
+  state.expenses = expenses;
+  state.favorites = favorites;
   if (!state.currentTripId) {
     state.currentTripId = localStorage.getItem(LS_KEYS.CURRENT_TRIP_ID) || null;
   }
 }
 
-export function navigate(screen) {
+export function navigate(screen, subTab = null) {
   state.screen = screen;
+  if (screen === 'discovery' && subTab) state.discoveryTab = subTab;
+  if (screen === 'toolkit' && subTab) state.toolkitTab = subTab;
+
   $$('.nav-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.screen === screen);
   });
@@ -48,12 +57,11 @@ export function navigate(screen) {
 
 export function renderHeaderAndStopsBar() {
   const verEl = $('#appVersionBadge');
-  if (verEl) verEl.textContent = `גרסה ${APP_VERSION}`;
+  if (verEl) verEl.textContent = `v${APP_VERSION}`;
 
   renderClocks();
 
   const trip = getCurrentTrip();
-  const select = $('#activeStopSelect');
   const partsBar = $('#partsQuickBar');
   const archiveBanner = $('#archiveReadOnlyBanner');
 
@@ -61,35 +69,27 @@ export function renderHeaderAndStopsBar() {
     archiveBanner.classList.toggle('hidden', !(trip && trip.archived));
   }
 
-  if (!select || !partsBar) return;
+  if (!partsBar) return;
 
   if (!trip || trip.archived) {
-    select.innerHTML = '<option value="auto">אין חלק פעיל</option>';
-    select.disabled = true;
-    partsBar.innerHTML = '';
+    partsBar.innerHTML = '<span class="part-empty">אין טיול פעיל</span>';
     return;
   }
 
   const stops = getTripStops(trip.id);
   const active = getActiveStop();
-  select.disabled = false;
-  select.innerHTML =
-    `<option value="auto" ${!trip.activeStopId || trip.activeStopId === 'auto' ? 'selected' : ''}>אוטומטי (${active ? esc(active.city) : '—'})</option>` +
+  const isAuto = !trip.activeStopId || trip.activeStopId === 'auto';
+
+  partsBar.innerHTML =
+    `<button type="button" class="part-chip ${isAuto ? 'active' : ''}" data-stop-id="auto">✨ אוטומטי (${active ? esc(active.city) : '—'})</button>` +
     stops
       .map(
-        (s) =>
-          `<option value="${s.id}" ${String(trip.activeStopId) === String(s.id) ? 'selected' : ''}>${esc(s.city)}</option>`
+        (s) => `
+        <button type="button" class="part-chip ${!isAuto && active && String(active.id) === String(s.id) ? 'active' : ''}" data-stop-id="${s.id}">
+          ${esc(s.city)}
+        </button>`
       )
       .join('');
-
-  partsBar.innerHTML = stops
-    .map(
-      (s) => `
-      <button type="button" class="part-chip ${active && String(active.id) === String(s.id) ? 'active' : ''}" data-stop-id="${s.id}">
-        ${esc(s.city)}
-      </button>`
-    )
-    .join('');
 }
 
 export function renderCurrentScreen() {
@@ -106,11 +106,7 @@ export function enforceUserNameModal() {
   const name = getUserName();
   const modal = $('#userNameModal');
   if (!modal) return;
-  if (!name) {
-    modal.classList.remove('hidden');
-  } else {
-    modal.classList.add('hidden');
-  }
+  modal.classList.toggle('hidden', Boolean(name));
 }
 
 export function bindCoreEvents() {
@@ -120,18 +116,6 @@ export function bindCoreEvents() {
 
   $('#openSettingsBtn')?.addEventListener('click', () => navigate('settings'));
 
-  $('#activeStopSelect')?.addEventListener('change', async (e) => {
-    const trip = getCurrentTrip();
-    if (!trip || trip.archived) return;
-    trip.activeStopId = e.target.value;
-    await db.put('trips', trip);
-    await reloadStateFromDB();
-    state.weatherCache = null;
-    state.discoveryResults = [];
-    state.staysResults = [];
-    renderAll();
-  });
-
   $('#partsQuickBar')?.addEventListener('click', async (e) => {
     const chip = e.target.closest('.part-chip');
     if (!chip) return;
@@ -140,7 +124,9 @@ export function bindCoreEvents() {
     trip.activeStopId = chip.dataset.stopId;
     await db.put('trips', trip);
     await reloadStateFromDB();
-    state.weatherCache = null;
+    state.discoveryResults = [];
+    state.discoverySearched = false;
+    state.staysResults = [];
     renderAll();
   });
 

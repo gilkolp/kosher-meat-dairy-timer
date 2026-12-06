@@ -21,7 +21,7 @@ export function renderArchiveList(container) {
         <div class="item-actions">
           <button type="button" class="btn secondary small view-archived-btn" data-id="${t.id}">צפייה</button>
           <button type="button" class="btn primary small restore-archived-btn" data-id="${t.id}">שחזר</button>
-          <button type="button" class="btn danger small purge-archived-btn" data-id="${t.id}">מחק לצמיתות</button>
+          <button type="button" class="btn danger small purge-archived-btn" data-id="${t.id}">מחק</button>
         </div>
       </div>`
     )
@@ -70,8 +70,7 @@ export function bindArchiveEvents() {
     const purgeBtn = e.target.closest('.purge-archived-btn');
     if (purgeBtn) {
       const id = Number(purgeBtn.dataset.id);
-      const stops = getTripStops(id);
-      for (const s of stops) await db.remove('stops', s.id);
+      for (const s of getTripStops(id)) await db.remove('stops', s.id);
       await db.remove('trips', id);
       if (String(state.currentTripId) === String(id)) {
         state.currentTripId = null;

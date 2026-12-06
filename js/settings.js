@@ -1,80 +1,17 @@
 import {
-  state,
   LS_KEYS,
   DEFAULT_HOME_CITY,
   getUserName,
-  getHomeCity,
-  getCurrentTrip,
-  getTripStops,
-  getActiveStop
+  getHomeCity
 } from './state.js';
 import { getOrCreateSyncToken, setSyncToken, getCloudStatus, pullSnapshotOnLoad } from './cloud.js';
 import { searchGeo } from './api.js';
-import { $, esc, formatDateHe, blobToDataURL, toast } from './utils.js';
+import { $, esc, toast } from './utils.js';
 import { reloadStateFromDB, renderAll, registerScreenRenderer } from './core.js';
 import { openWhatsNewModal } from './whatsnew.js';
 import { APP_VERSION } from './version.js';
 
 let tokenVisible = false;
-
-export function renderShareScreen() {
-  const container = $('#screen-share');
-  if (!container) return;
-  const trip = getCurrentTrip();
-  if (!trip) {
-    container.innerHTML = '<div class="card empty-state"><p>צור טיול כדי לייצא דף שיתוף למשפחה ולחברים.</p></div>';
-    return;
-  }
-  container.innerHTML = `
-    <div class="card">
-      <h3>📤 שיתוף הטיול (צפייה בלבד)</h3>
-      <p class="muted">ייצוא קובץ HTML עצמאי אחד עם המסלול, החלק הפעיל והיומן (ללא קבצי מסמכים). שולחים בוואטסאפ או במייל כדי שיעקבו אחריכם.</p>
-      <button type="button" id="exportShareHtmlBtn" class="btn primary">הורד דף שיתוף (HTML)</button>
-    </div>
-  `;
-}
-
-async function exportReadOnlyHtml() {
-  const trip = getCurrentTrip();
-  if (!trip) return;
-  const stops = getTripStops(trip.id);
-  const active = getActiveStop();
-  const entries = state.journal
-    .filter((j) => String(j.tripId) === String(trip.id))
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-  const entriesHtml = (
-    await Promise.all(
-      entries.map(async (j) => {
-        const img = j.photo instanceof Blob ? `<img src="${await blobToDataURL(j.photo)}" style="max-width:100%;border-radius:10px;margin-top:8px;">` : '';
-        return `<div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid #e2e8f0">
-          <strong>${formatDateHe(j.date)}</strong> ${j.authorName ? `<small>(${esc(j.authorName)})</small>` : ''}
-          <p>${esc(j.text)}</p>${img}
-        </div>`;
-      })
-    )
-  ).join('');
-
-  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(trip.name)}</title></head>
-  <body style="font-family:sans-serif;background:#f4f7f6;color:#0f172a;max-width:640px;margin:auto;padding:16px">
-    <h1 style="color:#0e7c66">🧳 ${esc(trip.name)} (${esc(trip.country)})</h1>
-    <p>${formatDateHe(trip.startDate)} ← ${formatDateHe(trip.endDate)}</p>
-    ${active ? `<div style="background:#0e7c66;color:#fff;padding:10px 14px;border-radius:10px">📍 חלק פעיל כעת: <strong>${esc(active.city)}</strong></div>` : ''}
-    <h2>🗺️ מסלול</h2>
-    <ul>${stops.map((s) => `<li><strong>${esc(s.city)}</strong> (${formatDateHe(s.arrivalDate)} ← ${formatDateHe(s.departureDate)})</li>`).join('')}</ul>
-    <h2>📓 יומן</h2>
-    ${entriesHtml || '<p>אין רשומות יומן עדיין.</p>'}
-  </body></html>`;
-
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${trip.name}-share.html`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-  toast('דף השיתוף הורד בהצלחה');
-}
 
 export function renderSettingsScreen() {
   const container = $('#screen-settings');
@@ -115,7 +52,7 @@ export function renderSettingsScreen() {
       <div class="inline-form">
         <input id="homeCityQueryInput" class="input" type="text" placeholder="חפש עיר בית..." />
         <button type="button" id="searchHomeCityBtn" class="btn primary small">חפש</button>
-        <button type="button" id="resetHomeCityBtn" class="btn secondary small">אפס לירושלים</button>
+        <button type="button" id="resetHomeCityBtn" class="btn secondary small">איפוס לירושלים</button>
       </div>
       <div id="homeCityResults" class="geo-results"></div>
     </div>
@@ -138,7 +75,6 @@ export function renderSettingsScreen() {
 }
 
 export function bindSettingsEvents() {
-  registerScreenRenderer('share', renderShareScreen);
   registerScreenRenderer('settings', renderSettingsScreen);
 
   document.addEventListener('submit', async (e) => {
@@ -173,11 +109,6 @@ export function bindSettingsEvents() {
   });
 
   document.addEventListener('click', async (e) => {
-    if (e.target.id === 'exportShareHtmlBtn') {
-      exportReadOnlyHtml();
-      return;
-    }
-
     if (e.target.id === 'toggleTokenBtn') {
       tokenVisible = !tokenVisible;
       renderSettingsScreen();
