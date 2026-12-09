@@ -1,0 +1,2 @@
+# החלף את pub-0000000000000000 במזהה המפרסם (Publisher ID) שלך מחשבון AdMob
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
