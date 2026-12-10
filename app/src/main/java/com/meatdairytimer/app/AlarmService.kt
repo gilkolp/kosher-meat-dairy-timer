@@ -36,6 +36,12 @@ class AlarmService : Service() {
         TimerPrefs.setRinging(this, true)
 
         val label = intent?.getStringExtra("meal_label") ?: TimerPrefs.getLabel(this)
+        val scheduledEnd = TimerPrefs.getEndTimeMs(this)
+        TimerPrefs.saveLastFinished(
+            this,
+            if (scheduledEnd > 0L) scheduledEnd else System.currentTimeMillis(),
+            label
+        )
         createChannel()
 
         val stopIntent = Intent(this, AlarmService::class.java).apply {
@@ -64,7 +70,9 @@ class AlarmService : Service() {
             .setContentText("סיימת להמתין אחרי $label")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setOngoing(true)
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .setDeleteIntent(stopPi)
             .setContentIntent(openPi)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "עצור צלצול", stopPi)
             .build()

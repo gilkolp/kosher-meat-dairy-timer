@@ -264,6 +264,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startWaitTimer(durationMs: Long, mealType: String, label: String) {
         stopAlarmServiceOnly()
+        TimerPrefs.clearLastFinished(this)
         alarmBanner.visibility = View.GONE
 
         val offsetMs = if (mealType == "custom") 0L else offsetMinutes * 60_000L
@@ -351,6 +352,8 @@ class MainActivity : AppCompatActivity() {
         tvSubtitle.text = "השעון צלצל — לחץ על עצור צלצול"
         tvAlarmEcho.text = "סיימת להמתין אחרי $label"
 
+        val finishedAt = if (endMs > 0L) endMs else System.currentTimeMillis()
+        TimerPrefs.saveLastFinished(this, finishedAt, label)
         tvFinishTime.text = if (endMs > 0L) {
             "הסתיים ב-${formatHebrewDateTime(endMs)}"
         } else {
@@ -372,8 +375,16 @@ class MainActivity : AppCompatActivity() {
         tvCountdown.text = "00:00:00"
         tvMealSub.text = "בחר עוף או בקר למעלה"
         tvSubtitle.text = "בחר סוג ארוחה כדי להתחיל ספירה"
-        tvFinishTime.text = "—"
-        tvFinishTime.setTextColor(Color.WHITE)
+        val lastFinishMs = TimerPrefs.getLastFinishMs(this)
+        if (lastFinishMs > 0L) {
+            val lastLabel = TimerPrefs.getLastFinishLabel(this)
+            val prefix = if (lastLabel.isNotBlank()) "סיום קודם ($lastLabel):" else "סיום קודם:"
+            tvFinishTime.text = "$prefix\n${formatHebrewDateTime(lastFinishMs)}"
+            tvFinishTime.setTextColor(Color.parseColor("#6EE7B7"))
+        } else {
+            tvFinishTime.text = "—"
+            tvFinishTime.setTextColor(Color.WHITE)
+        }
         clockDial.setDialState(0f, "#475569")
     }
 
