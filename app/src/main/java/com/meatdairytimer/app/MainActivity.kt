@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
@@ -104,6 +105,10 @@ class MainActivity : AppCompatActivity() {
             findViewById<Button>(R.id.btnOffset60) to 60
         )
 
+        val adConfig = MobileAds.getRequestConfiguration().toBuilder()
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+            .build()
+        MobileAds.setRequestConfiguration(adConfig)
         MobileAds.initialize(this) {}
         findViewById<AdView>(R.id.adView)?.loadAd(AdRequest.Builder().build())
 
