@@ -91,6 +91,12 @@ class MainActivity : AppCompatActivity() {
         etCustomMins = findViewById(R.id.etCustomMins)
         etCustomSecs = findViewById(R.id.etCustomSecs)
 
+        setupAutoSelect(
+            etChickenHours, etChickenMins,
+            etBeefHours, etBeefMins,
+            etCustomHours, etCustomMins, etCustomSecs
+        )
+
         offsetButtons = listOf(
             findViewById<Button>(R.id.btnOffset0) to 0,
             findViewById<Button>(R.id.btnOffset15) to 15,
@@ -114,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             startWaitTimer(mins * 60_000L, "beef", "בקר (${formatDuration(mins)})")
         }
 
-        findViewById<TextView>(R.id.btnToggleEditTimes).setOnClickListener {
+        findViewById<Button>(R.id.btnToggleEditTimes).setOnClickListener {
             panelEditTimes.visibility =
                 if (panelEditTimes.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
@@ -202,6 +208,20 @@ class MainActivity : AppCompatActivity() {
                 showDoneUi(endMs, label)
             }
             else -> showIdleUi()
+        }
+    }
+
+    private fun setupAutoSelect(vararg edits: EditText) {
+        edits.forEach { et ->
+            et.setSelectAllOnFocus(true)
+            et.setOnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) {
+                    et.post { et.selectAll() }
+                }
+            }
+            et.setOnClickListener {
+                et.selectAll()
+            }
         }
     }
 

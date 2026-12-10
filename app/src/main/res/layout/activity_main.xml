@@ -243,15 +243,13 @@
         </LinearLayout>
 
         <!-- Toggle Edit Meal Times -->
-        <TextView
+        <Button
             android:id="@+id/btnToggleEditTimes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
             android:layout_marginTop="10dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:paddingVertical="6dp"
-            android:text="⚙️ שנה זמני עוף / בקר או זמן מותאם"
+            android:backgroundTint="#1E293B"
+            android:text="⚙️  שינוי זמני המתנה (עוף / בקר)"
             android:textColor="#FCD34D"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -270,9 +268,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="התאמת זמני הכפתורים (שעות : דקות)"
+                android:text="התאמת זמני ההמתנה"
                 android:textColor="#E2E8F0"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -295,44 +293,82 @@
                         android:layout_height="wrap_content"
                         android:text="זמן עוף"
                         android:textColor="#FCD34D"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp"
+                        android:gravity="bottom"
                         android:layoutDirection="ltr"
                         android:orientation="horizontal">
 
-                        <EditText
-                            android:id="@+id/etChickenHours"
-                            android:layout_width="48dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/bg_input"
-                            android:gravity="center"
-                            android:inputType="number"
-                            android:text="4"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="3dp"
+                                android:text="שעות"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp" />
+
+                            <EditText
+                                android:id="@+id/etChickenHours"
+                                android:layout_width="52dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_input"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:selectAllOnFocus="true"
+                                android:text="4"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp" />
+                        </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:paddingHorizontal="4dp"
-                            android:text=":"
-                            android:textColor="#94A3B8" />
-
-                        <EditText
-                            android:id="@+id/etChickenMins"
-                            android:layout_width="48dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/bg_input"
+                            android:layout_height="40dp"
                             android:gravity="center"
-                            android:inputType="number"
-                            android:text="0"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
+                            android:paddingHorizontal="6dp"
+                            android:text=":"
+                            android:textColor="#94A3B8"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="3dp"
+                                android:text="דקות"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp" />
+
+                            <EditText
+                                android:id="@+id/etChickenMins"
+                                android:layout_width="52dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_input"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:selectAllOnFocus="true"
+                                android:text="0"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -349,44 +385,82 @@
                         android:layout_height="wrap_content"
                         android:text="זמן בקר"
                         android:textColor="#FDA4AF"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp"
+                        android:gravity="bottom"
                         android:layoutDirection="ltr"
                         android:orientation="horizontal">
 
-                        <EditText
-                            android:id="@+id/etBeefHours"
-                            android:layout_width="48dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/bg_input"
-                            android:gravity="center"
-                            android:inputType="number"
-                            android:text="6"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="3dp"
+                                android:text="שעות"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp" />
+
+                            <EditText
+                                android:id="@+id/etBeefHours"
+                                android:layout_width="52dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_input"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:selectAllOnFocus="true"
+                                android:text="6"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp" />
+                        </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:paddingHorizontal="4dp"
-                            android:text=":"
-                            android:textColor="#94A3B8" />
-
-                        <EditText
-                            android:id="@+id/etBeefMins"
-                            android:layout_width="48dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/bg_input"
+                            android:layout_height="40dp"
                             android:gravity="center"
-                            android:inputType="number"
-                            android:text="0"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp" />
+                            android:paddingHorizontal="6dp"
+                            android:text=":"
+                            android:textColor="#94A3B8"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="3dp"
+                                android:text="דקות"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp" />
+
+                            <EditText
+                                android:id="@+id/etBeefMins"
+                                android:layout_width="52dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/bg_input"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:maxLength="2"
+                                android:selectAllOnFocus="true"
+                                android:text="0"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -395,7 +469,7 @@
                 android:id="@+id/btnSaveMealTimes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:backgroundTint="#F59E0B"
                 android:text="שמור זמני עוף ובקר"
                 android:textColor="#0F172A"
@@ -410,66 +484,120 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="או הפעל טיימר חד-פעמי (שעות : דקות : שניות)"
+                android:text="זמן מותאם חד-פעמי"
                 android:textColor="#CBD5E1"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
+                android:gravity="bottom"
                 android:layoutDirection="ltr"
                 android:orientation="horizontal">
 
-                <EditText
-                    android:id="@+id/etCustomHours"
-                    android:layout_width="46dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_input"
-                    android:gravity="center"
-                    android:inputType="number"
-                    android:text="0"
-                    android:textColor="#FFFFFF" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3dp"
+                        android:text="שעות"
+                        android:textColor="#94A3B8"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etCustomHours"
+                        android:layout_width="46dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_input"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:selectAllOnFocus="true"
+                        android:text="0"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:paddingHorizontal="3dp"
                     android:text=":"
                     android:textColor="#94A3B8" />
 
-                <EditText
-                    android:id="@+id/etCustomMins"
-                    android:layout_width="46dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_input"
-                    android:gravity="center"
-                    android:inputType="number"
-                    android:text="1"
-                    android:textColor="#FFFFFF" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3dp"
+                        android:text="דקות"
+                        android:textColor="#94A3B8"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etCustomMins"
+                        android:layout_width="46dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_input"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:selectAllOnFocus="true"
+                        android:text="1"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:paddingHorizontal="3dp"
                     android:text=":"
                     android:textColor="#94A3B8" />
 
-                <EditText
-                    android:id="@+id/etCustomSecs"
-                    android:layout_width="46dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_input"
-                    android:gravity="center"
-                    android:inputType="number"
-                    android:text="0"
-                    android:textColor="#FFFFFF" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="3dp"
+                        android:text="שניות"
+                        android:textColor="#94A3B8"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etCustomSecs"
+                        android:layout_width="46dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_input"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:selectAllOnFocus="true"
+                        android:text="0"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
 
                 <Button
                     android:id="@+id/btnCustomStart"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="38dp"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:backgroundTint="#4F46E5"
