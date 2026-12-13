@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.meatdairytimer.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.meatdairytimer.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 2
         versionName = (project.findProperty("versionName") as String?) ?: "1.0.2"
     }

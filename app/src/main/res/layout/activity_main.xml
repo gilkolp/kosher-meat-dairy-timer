@@ -798,5 +798,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         ads:adSize="BANNER"
-        ads:adUnitId="ca-app-pub-8985247359247382/2123944221" />
+        ads:adUnitId="ca-app-pub-2866825883003294/2257759875" />
 </LinearLayout>
